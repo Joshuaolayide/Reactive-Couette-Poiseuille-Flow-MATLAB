@@ -1,0 +1,70 @@
+
+clear;
+clc;
+close all;
+
+% Load the three boundary condition results
+load('conductive_results.mat');
+r_cond = r;
+u_cond = u;
+theta_cond = theta;
+
+load('convective_results.mat');
+r_conv = r;
+u_conv = u;
+theta_conv = theta;
+
+load('radiative_results.mat');
+r_rad = r;
+u_rad = u;
+theta_rad = theta;
+
+% Compare velocity profiles
+figure('Color','w');
+
+plot(r_cond, u_cond, 'r-', 'LineWidth', 2);
+hold on;
+plot(r_conv, u_conv, 'b-', 'LineWidth', 2);
+plot(r_rad, u_rad, 'g-', 'LineWidth', 2);
+hold off;
+
+ax = gca;
+set(ax, 'Color', 'w', ...
+    'XColor', 'k', ...
+    'YColor', 'k', ...
+    'GridColor', [0.5 0.5 0.5]);
+
+xlabel('r','Color','k');
+ylabel('Velocity, u(r)','Color','k');
+title('Velocity Profiles for Different Thermal Boundary Conditions','Color','k');
+
+legend('Conductive', 'Convective', 'Radiative', ...
+    'Location', 'best', 'TextColor', 'k', 'Color', 'w');
+
+grid on;
+box on;
+
+% Compare temperature profiles
+figure('Color','w');
+
+plot(r_cond, theta_cond, 'r-', 'LineWidth', 2);
+hold on;
+plot(r_conv, theta_conv, 'b-', 'LineWidth', 2);
+plot(r_rad, theta_rad, 'g-', 'LineWidth', 2);
+hold off;
+
+ax = gca;
+set(ax, 'Color', 'w', ...
+    'XColor', 'k', ...
+    'YColor', 'k', ...
+    'GridColor', [0.5 0.5 0.5]);
+
+xlabel('r','Color','k');
+ylabel('Temperature, \theta(r)','Color','k');
+title('Temperature Profiles for Different Thermal Boundary Conditions','Color','k');
+
+legend('Conductive', 'Convective', 'Radiative', ...
+    'Location', 'best', 'TextColor', 'k', 'Color', 'w');
+
+grid on;
+box on;

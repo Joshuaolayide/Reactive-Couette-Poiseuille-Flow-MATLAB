@@ -1,0 +1,130 @@
+
+%% REACTIVE COUETTE-POISEUILLE FLOW
+% Radiative thermal boundary condition
+% Numerical method: bvp4c
+
+clear;
+clc;
+close all;
+
+%% 1. Model parameters
+
+p.K = 0.2;
+p.alpha = 0.1;
+p.beta = 0.1;
+p.delta = 0.1;
+p.epsilon = 0;
+p.n = 0;
+p.Br = 0.1;
+p.Rd = 0.5;
+
+%% 2. Computational domain
+
+rmesh = linspace(-1,1,40);
+
+%% 3. Initial guess
+
+solinit = bvpinit(rmesh,@(r) initialGuess(r));
+
+%% 4. Solve the boundary-value problem
+
+sol = bvp4c(@(r,y) governingEquations(r,y,p), ...
+            @(ya,yb) radiativeBC(ya,yb,p), ...
+            solinit);
+
+%% 5. Evaluate the solution
+
+r = linspace(-1,1,200);
+Y = deval(sol,r);
+
+u = Y(1,:);
+theta = Y(3,:);
+
+%% 6. Velocity graph
+
+figure;
+
+plot(r,u,'g-','LineWidth',2);
+
+xlabel('r');
+ylabel('u(r)');
+title('Velocity Profile - Radiative Boundary Condition');
+
+grid on;
+legend('Radiative','Location','best');
+
+%% 7. Temperature graph
+
+figure;
+
+plot(r,theta,'g-','LineWidth',2);
+
+xlabel('r');
+ylabel('\theta(r)');
+title('Temperature Profile - Radiative Boundary Condition');
+
+grid on;
+legend('Radiative','Location','best');
+save('radiative_results.mat','r','u','theta')
+%% 8. Check boundary conditions
+
+fprintf('\nRADIATIVE BOUNDARY CONDITION CHECK\n');
+
+fprintf('u(-1) = %.8f\n',Y(1,1));
+
+fprintf('Radiative BC residual = %.8f\n', ...
+    Y(4,1)+p.Rd*((1+p.epsilon*Y(3,1))^4-1));
+
+fprintf('u(1) = %.8f\n',Y(1,end));
+
+fprintf('theta(1) = %.8f\n',Y(3,end));
+
+%% 9. Governing equations
+
+function dydr = governingEquations(~,y,p)
+
+du = y(2);
+theta = y(3);
+dtheta = y(4);
+
+reaction = (p.delta/2) ...
+    *(1+p.epsilon*theta)^p.n ...
+    *(1+theta+theta^2/2) ...
+    *(1-p.epsilon*theta^2 ...
+    +(p.epsilon^2*theta^3*(2+theta))/2);
+
+d2u = (p.K+p.alpha*dtheta*du) ...
+    /(1-p.alpha*theta);
+
+d2theta = -(p.beta*dtheta^2 ...
+    +p.Br*(1-p.alpha*theta)*du^2 ...
+    +reaction)/(1+p.beta*theta);
+
+dydr = [du;d2u;dtheta;d2theta];
+
+end
+
+%% 10. Radiative boundary conditions
+
+function res = radiativeBC(ya,yb,p)
+
+res = [ya(1);
+       ya(4)+p.Rd*((1+p.epsilon*ya(3))^4-1);
+       yb(1)-1;
+       yb(3)];
+
+end
+
+%% 11. Initial guess
+
+function yguess = initialGuess(r)
+
+u = (1+r)/2;
+du = 1/2;
+
+theta = 1-(r+1)^2/4;
+dtheta = -(r+1)/2;
+
+yguess = [u;du;theta;dtheta];
+
+end
